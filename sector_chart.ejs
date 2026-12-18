@@ -26,6 +26,11 @@
         }
     </style>
 
+    <% if (!remove_background) { %>
+        <rect x="-600" y="-600" width="1200" height="1200" rx="60" ry="60"
+            fill="<%= background_color %>" stroke="#d0d7de" stroke-width="4"/>
+    <% } %>
+
     <% let last_angle = 0 %>
     <% languages.forEach(language => { %>
         <% const part = +(language.usage * 360 / total).toFixed(2) %>

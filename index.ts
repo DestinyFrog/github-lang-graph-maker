@@ -33,6 +33,10 @@ const server = Bun.serve({
                 else if (!existed || owner.should_reload() || reload)
                     await update_once(github_user, owner)
 
+                const remove_background = url.searchParams.get("remove-background") === "true"
+
+                const background_color = url.searchParams.get("background-color") || "#ffffff"
+
                 const tags_str = url.searchParams.get("tags") || ''
                 const tags = tags_str.split(',').filter(str => !!str)
 
@@ -50,7 +54,7 @@ const server = Bun.serve({
 
                 const file = Bun.file('./sector_chart.ejs')
                 const template_str = await file.text()
-                const output_svg = ejs.render(template_str, { total, languages })
+                const output_svg = ejs.render(template_str, { total, languages, remove_background, background_color })
 
                 return new Response(output_svg, { headers: { "Content-Type": "image/svg+xml" }})
             }
