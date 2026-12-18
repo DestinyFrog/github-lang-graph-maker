@@ -50,7 +50,7 @@ VALUES
     ('Objective-C', '#f7841d', 'programing-language', NULL),
     ('Shell', '#000000', 'programing-language', NULL),
 
-    ('Blade', '#db2c25', 'library', NULL)
+    ('Blade', '#db2c25', 'library', NULL),
     ('Handlebars', '#362515', 'library', NULL),
     ('EJS', '#a31d4d', 'library', NULL),
 
