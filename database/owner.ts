@@ -74,12 +74,11 @@ export class Owner {
     public async get_full_languages_usage(tags: string[] = [], limit: number | null = null) {
         let q_where_tags = ''
         if (tags.length > 0) {
-            const tags_sql = tags.map(tag => `'${tag.trim()}'`).join(', ')
-            q_where_tags = ` AND tags IN (${tags_sql})`
+            q_where_tags = ` AND tags IN (${tags.map(() => '?').join(', ')})`
         }
 
         let q_limit = ''
-        if (limit !== null) {
+        if (limit !== null && Number.isInteger(limit) && limit > 0) {
             q_limit = ` LIMIT ${limit}`
         }
 
@@ -94,7 +93,7 @@ export class Owner {
             ${q_limit};`
 
         const query = await db.prepare(sql)
-        return await query.all(this.id) as {
+        return await query.all([this.id, ...tags.map(tag => tag.trim())]) as {
             usage: number
         }[]
     }
