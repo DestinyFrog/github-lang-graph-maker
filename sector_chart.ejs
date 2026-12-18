@@ -1,4 +1,18 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="-600 -600 1200 1200">
+<%
+    // widen the canvas so long labels (e.g. "TypeScript (45%)") never get clipped
+    const CHAR_W = 13.2 // Courier New at 22px (hover size)
+    let calc_angle = 0
+    let half_w = 600
+    languages.forEach(language => {
+        const part = language.usage * 360 / total
+        const x = Math.cos((calc_angle + part / 2) * Math.PI / 180) * 440
+        const label_len = `${language.name} (${Math.ceil(100 * language.usage / total)}%)`.length
+        half_w = Math.max(half_w, Math.abs(x) + label_len * CHAR_W + 20)
+        calc_angle += part
+    })
+    half_w = Math.ceil(half_w)
+%>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="<%= -half_w %> -600 <%= half_w * 2 %> 1200">
     <style>
         text {
             font-family: Courier New, Courier, monospace;
@@ -27,7 +41,7 @@
     </style>
 
     <% if (!remove_background) { %>
-        <rect x="-600" y="-600" width="1200" height="1200" rx="60" ry="60"
+        <rect x="<%= -half_w %>" y="-600" width="<%= half_w * 2 %>" height="1200" rx="60" ry="60"
             fill="<%= background_color %>" stroke="#d0d7de" stroke-width="4"/>
     <% } %>
 
