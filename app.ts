@@ -37,6 +37,8 @@ export async function handle(req: Request): Promise<Response> {
 
         const background_color = url.searchParams.get("background-color") || "#ffffff"
 
+        const font_color = url.searchParams.get("font-color") || "#000000"
+
         const tags_str = url.searchParams.get("tags") || ''
         const tags = tags_str.split(',').filter(str => !!str)
 
@@ -54,7 +56,7 @@ export async function handle(req: Request): Promise<Response> {
 
         const file = Bun.file(join(import.meta.dir, 'sector_chart.ejs'))
         const template_str = await file.text()
-        const output_svg = ejs.render(template_str, { total, languages, remove_background, background_color })
+        const output_svg = ejs.render(template_str, { total, languages, remove_background, background_color, font_color })
 
         return new Response(output_svg, { headers: { "Content-Type": "image/svg+xml" }})
     }
