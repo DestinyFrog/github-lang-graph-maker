@@ -1,23 +1,36 @@
-# bun-github-lang-searcher
 
-A Bun.js HTTP server that fetches a GitHub user's repositories via the GitHub API, aggregates programming language usage, and returns either an SVG donut chart or raw JSON data.
+## Introduction
+
+![github lang graph](https://github-lang-graph-maker.vercel.app/DestinyFrog?tags=programing-language&limit=10&font-color=white&remove-background=true)
+
+A Bun.js HTTP server that fetches a GitHub user's repositories via the GitHub API, aggregates programming language usage, and returns an SVG sector chart.
 
 ## How it works
 
 1. On first request for a GitHub user, all their public repos are fetched and language usage data is stored in a local SQLite database.
 2. Cached data is reused for 7 days before being refreshed from the API.
-3. Language usage is aggregated across all repos and rendered as an SVG sector chart using an EJS template, or returned as JSON.
+3. Language usage is aggregated across all repos and rendered as an SVG sector chart using an EJS template.
 
 ## Routes
 
 | Route | Response | Description |
 |---|---|---|
-| `GET /:github_user` | `image/svg+xml` | Donut chart of language usage |
-| `GET /:github_user/json` | `application/json` | Raw repo + language data |
+| `GET /:github_user` | `image/svg+xml` | Sector chart of language usage |
 
 ### Query parameters
 
-Both routes accept an optional `tags` parameter to filter languages by category:
+All parameters are optional.
+
+| Parameter | Default | Description |
+|---|---|---|
+| `tags` | none (all languages) | Comma-separated list of categories to include (see table below) |
+| `limit` | none (all languages) | Maximum number of languages shown (positive integer, most used first) |
+| `reload` | `false` | Any non-empty value forces a refresh from the GitHub API, ignoring the 7-day cache |
+| `background-color` | `#ffffff` | Fill color of the rounded background. Any CSS color; encode `#` as `%23` (e.g. `%230d1117`) |
+| `remove-background` | `false` | `true` removes the rounded background entirely |
+| `font-color` | `#000000` | Color of the language labels. Any CSS color; encode `#` as `%23` |
+
+Available tags:
 
 | Tag | Languages |
 |---|---|
@@ -26,9 +39,12 @@ Both routes accept an optional `tags` parameter to filter languages by category:
 | `config-language` | Makefile |
 | `data-language` | HTML, CSS |
 
-**Example:**
+**Examples:**
 ```
 GET /torvalds?tags=programing-language,frontend-framework
+GET /torvalds?limit=5&reload=1
+GET /torvalds?background-color=%230d1117&font-color=white
+GET /torvalds?remove-background=true&font-color=white
 ```
 
 ## Stack
@@ -60,15 +76,4 @@ bun run sqlite3 purple.sqlite3 < database.sql
 
 # Start the server
 bun run index.ts
-```
-
-The server starts at `http://localhost:3000` by default.
-
-## Environment variables
-
-See `.env.example`. Currently unused in the main entrypoint (reserved for a potential Turso/libSQL migration).
-
-```env
-TURSO_DATABASE_URL=
-TURSO_AUTH_TOKEN=
 ```
